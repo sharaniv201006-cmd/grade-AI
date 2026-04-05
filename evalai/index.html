@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EvalAI — AI Exam Evaluator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Background -->
+  <div id="stars"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="app">
+
+    <!-- NAV -->
+    <nav>
+      <div class="logo">Eval<span>AI</span></div>
+      <div class="nav-right">
+        <div class="nav-badge">✦ Local Engine</div>
+        <div class="api-status ok" id="apiStatusBadge">✓ No API Keys</div>
+      </div>
+    </nav>
+
+    <!-- Local engine banner (no external APIs) -->
+    <div id="localEngineBanner">
+      <div class="local-banner-inner">
+        <span class="local-pill">🔒 100% in your browser</span>
+        <p class="local-banner-text">
+          Grading uses <strong>TF–IDF embedding similarity</strong>, explicit <strong>evaluation metrics</strong>,
+          <strong>rubric augmentation</strong> from your golden answer, and <strong>reference retrieval</strong> from the bank below — no API keys or cloud models.
+        </p>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-eyebrow"><div class="pulse-dot"></div>Next-gen Grading Platform · EL-38</div>
+      <h1>Smarter Grading<br /><span class="grad">Starts Here</span></h1>
+      <p>Local exam evaluation with embedding-style similarity, transparent metrics, and exportable feedback reports — built for EL-38 without third-party AI keys.</p>
+      <button class="hero-cta" id="tryDemoBtn">
+        ✦ Try Demo
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- KEY CONCEPTS (EL-38 content) -->
+    <div class="key-concepts">
+      <div class="kc-label">Key Concepts</div>
+      <div class="kc-tags">
+        <div class="kc-tag"><span class="ki">🔗</span> Embedding Similarity</div>
+        <div class="kc-tag"><span class="ki">📊</span> Evaluation Metrics</div>
+        <div class="kc-tag"><span class="ki">✍️</span> Prompt Augmentation</div>
+        <div class="kc-tag"><span class="ki">📚</span> Reference Retrieval</div>
+      </div>
+      <div class="kc-detail-grid">
+        <div class="kc-detail">
+          <h3>Embedding similarity</h3>
+          <p>Student and reference answers are turned into TF–IDF vectors; cosine similarity measures how closely the wording and terminology align with the golden solution (reported as 0–100%).</p>
+        </div>
+        <div class="kc-detail">
+          <h3>Evaluation metrics</h3>
+          <p>Final scores blend cosine similarity, keyword coverage against reference terms, and answer length balance. Strict mode applies a non-linear penalty; Lenient mode nudges scores up slightly.</p>
+        </div>
+        <div class="kc-detail">
+          <h3>Prompt augmentation</h3>
+          <p>The engine builds an augmented rubric by splitting the reference into sentences. That context drives sentence alignment, “correct vs missing” lists, and the improvement tip — richer than raw keyword match.</p>
+        </div>
+        <div class="kc-detail">
+          <h3>Reference retrieval</h3>
+          <p>Save question ↔ golden answer pairs in your browser (localStorage). Load them from the dashboard dropdown to retrieve the right reference quickly for each item you grade.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="features">
+      <div class="feature"><div class="fi">🧠</div><h3>Semantic-style similarity</h3><p>TF–IDF vectors capture term importance and overlap — a strong local proxy for “how close” an answer is to the model solution.</p></div>
+      <div class="feature"><div class="fi">⚡</div><h3>Instant Scoring</h3><p>Get nuanced 0–10 scores with full breakdowns in seconds.</p></div>
+      <div class="feature"><div class="fi">💬</div><h3>Smart Feedback</h3><p>Actionable suggestions on what's correct, missing, and how to improve.</p></div>
+      <div class="feature"><div class="fi">📈</div><h3>Detailed Reports</h3><p>Similarity bars, keyword highlights, and exportable reports.</p></div>
+    </div>
+
+    <div class="section-divider"><span>Evaluation Dashboard</span></div>
+
+    <!-- DASHBOARD -->
+    <div class="panel-wrap" id="dashboard">
+
+      <div class="card card-full ref-bank-card">
+        <label for="referenceBankSelect">Reference retrieval <span class="golden-tag">(saved in this browser)</span></label>
+        <p class="ref-bank-hint">Store golden question ↔ answer pairs locally, then load them here — no network calls.</p>
+        <div class="ref-bank-row">
+          <select id="referenceBankSelect" aria-label="Load saved reference">
+            <option value="">— Load saved reference —</option>
+          </select>
+          <input type="text" id="referenceBankLabel" placeholder="Label (e.g. OS Midterm Q3)" autocomplete="off" />
+          <button type="button" class="ref-bank-save" id="saveRefBankBtn">Save current</button>
+          <button type="button" class="reset-btn" id="deleteRefBankBtn">Delete selected</button>
+        </div>
+      </div>
+
+      <div class="panel-header">
+        <div class="panel-title">✦ Evaluation Dashboard</div>
+        <div class="mode-toggle">
+          <button class="mode-btn active" data-mode="strict">Strict</button>
+          <button class="mode-btn" data-mode="lenient">Lenient</button>
+        </div>
+      </div>
+
+      <div class="grid2">
+
+        <div class="card">
+          <label for="questionField">Question / Topic</label>
+          <textarea id="questionField" rows="4" placeholder="e.g. Explain the process of photosynthesis and its importance to life on Earth."></textarea>
+        </div>
+
+        <div class="card">
+          <label for="referenceField">Reference Answer <span class="golden-tag">(Golden)</span></label>
+          <textarea id="referenceField" rows="4" placeholder="Enter the ideal model answer here..."></textarea>
+        </div>
+
+        <div class="card card-full">
+          <label>Student Answers</label>
+          <div id="studentEntries"></div>
+          <button class="add-student-btn" id="addStudentBtn">＋ Add Another Student</button>
+        </div>
+
+        <div class="card card-full">
+          <div class="controls">
+            <button class="eval-btn" id="evalBtn">
+              <span id="evalBtnText">✦ Evaluate Answers</span>
+            </button>
+            <button class="reset-btn" id="resetBtn">↺ Reset</button>
+            <select id="maxScoreSelect">
+              <option value="10">Max Score: 10</option>
+              <option value="5">Max Score: 5</option>
+              <option value="100">Max Score: 100</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Loader -->
+      <div class="loader" id="loader">
+        <div class="ai-brain">🧠</div>
+        <div>
+          <div class="loader-title">Evaluating<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+          <div class="loader-sub" id="loaderSub">Running local evaluation engine</div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results-section" id="resultsSection"></div>
+
+    </div>
+  </div>
+
+  <script src="js/stars.js"></script>
+  <script src="js/localEngine.js"></script>
+  <script src="js/students.js"></script>
+  <script src="js/evaluate.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/referenceBank.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
